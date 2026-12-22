@@ -1,7 +1,7 @@
 {
-  "name": "citas-medicas-notifications",
+  "name": "medical-appointments-notifications",
   "version": "1.0.0",
-  "description": "Microservicio de notificaciones de citas médicas",
+  "description": "Notifications microservice for medical appointments",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

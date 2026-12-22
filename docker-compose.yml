@@ -1,14 +1,14 @@
-# Orquestación del sistema de citas médicas
-#   - db:            MySQL 8 (imagen oficial) con volumen persistente
-#   - backend:       API REST (imagen propia, publicada en Docker Hub)
-#   - notifications: microservicio de notificaciones (imagen propia, publicada en Docker Hub)
+# Medical appointments services
+#   - db:            MySQL 8 (official image) with a persistent volume
+#   - backend:       REST API
+#   - notifications: notifications microservice
 #
-# Las credenciales se leen del archivo .env (copiar .env.example → .env). Nunca se suben a GitHub.
+# Credentials are read from the .env file (copy .env.example to .env), which is never committed.
 
 services:
   db:
     image: mysql:8.0
-    container_name: citas-db
+    container_name: appointments-db
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -16,56 +16,56 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
-      - mysql_data:/var/lib/mysql          # persistencia de los datos
+      - mysql_data:/var/lib/mysql          # keeps the data
     expose:
-      - "3306"                             # solo visible dentro de la red interna
-    healthcheck:                           # verificación de disponibilidad de la BD
+      - "3306"  # only reachable on the internal network
+    healthcheck:                           # checks that the database is ready
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
     networks:
-      - citas-net
+      - appointments-net
 
   notifications:
     image: ${DOCKERHUB_USERNAME}/citas-notifications:${IMAGE_TAG:-latest}
     build: ./notifications
-    container_name: citas-notifications
+    container_name: appointments-notifications
     restart: unless-stopped
     environment:
       PORT: 4000
     ports:
       - "4000:4000"
     networks:
-      - citas-net
+      - appointments-net
 
   backend:
     image: ${DOCKERHUB_USERNAME}/citas-backend:${IMAGE_TAG:-latest}
     build: ./backend
-    container_name: citas-backend
+    container_name: appointments-backend
     restart: unless-stopped
     environment:
       PORT: 3000
-      # "db" es el nombre del servicio: Docker Compose lo resuelve por la red interna
+      # "db" is the service name, resolved by Docker Compose on the internal network
       DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}
       NOTIFICATIONS_URL: http://notifications:4000
       DB_MAX_RETRIES: 10
       DB_RETRY_DELAY_SECONDS: 3
       SEED_ON_START: "true"
     ports:
-      - "3000:3000"                        # publica la API en el puerto 3000 del host
+      - "3000:3000"                        # publishes the API on port 3000 of the host
     depends_on:
       db:
-        condition: service_healthy         # espera a que MySQL esté listo
+        condition: service_healthy         # waits until MySQL is ready
       notifications:
         condition: service_started
     networks:
-      - citas-net
+      - appointments-net
 
 volumes:
   mysql_data:
 
 networks:
-  citas-net:
+  appointments-net:
     driver: bridge

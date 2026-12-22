@@ -1,4 +1,4 @@
-// Controlador de médicos.
+// Doctors controller.
 module.exports = (doctorService) => ({
   list: async (req, res) => res.status(200).json(await doctorService.list()),
   create: async (req, res) => res.status(201).json(await doctorService.create(req.body)),

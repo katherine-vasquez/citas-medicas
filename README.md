@@ -1,139 +1,120 @@
-# Sistema de Gestión de Citas Médicas — API REST
+# Medical Appointments API
 
-Proyecto integrador: **Desarrollo Backend, Bases de Datos, Docker, Arquitectura de Software y CI/CD**.
+A REST API to manage patients, doctors, and medical appointments. It prevents double bookings, keeps cancelled appointments on record, and sends every change to a separate notifications service.
 
-| Componente | Tecnología |
-|---|---|
-| Backend | Node.js 20 + Express |
-| Base de datos | MySQL 8 |
-| ORM | Prisma 5 |
-| Arquitectura | Por capas (Controlador → Servicio → Repositorio) + microservicio de notificaciones |
-| Contenedores | Docker + Docker Compose |
-| Registro | Docker Hub |
-| CI/CD | GitHub Actions |
+## Features
 
-## Estructura de carpetas
+- Register and list patients and doctors
+- Book appointments, change their status, and cancel them without deleting the record
+- Reject two active appointments for the same doctor at the same time
+- Filter appointments by date, patient, doctor, and status
+- Field-by-field validation errors
+- Automatic retries while the database starts
 
-```
-citas-medicas/
-├── backend/                        # Imagen 1: API REST
-│   ├── prisma/
-│   │   ├── schema.prisma           # Modelos Patient, Doctor, Appointment
-│   │   ├── migrations/             # Migraciones de Prisma (SQL versionado)
-│   │   └── seed.js                 # Datos ficticios (5 pacientes, 3 médicos, 5 citas)
-│   ├── src/
-│   │   ├── config/                 # Variables de entorno y conexión Prisma con reintentos
-│   │   ├── controllers/            # Capa de presentación: reciben HTTP y responden
-│   │   ├── services/               # Capa de negocio: validaciones y reglas
-│   │   ├── repositories/           # Capa de acceso a datos: única que usa Prisma
-│   │   ├── routes/                 # Definición de endpoints
-│   │   ├── middlewares/            # Manejo centralizado de errores
-│   │   ├── utils/                  # Validadores y AppError
-│   │   ├── app.js                  # Ensambla capas (inyección de dependencias)
-│   │   └── server.js               # Punto de entrada
-│   ├── tests/api.test.js           # 14 pruebas automatizadas
-│   ├── Dockerfile
-│   └── docker-entrypoint.sh        # Migraciones con reintentos + seed + arranque
-├── notifications/                  # Imagen 2: microservicio de notificaciones
-│   ├── src/server.js
-│   └── Dockerfile
-├── sql/                            # Parte 1: scripts SQL puros (tablas, datos, consultas, trigger)
-├── docs/                           # Diagramas UML (Mermaid)
-├── .github/workflows/ci-cd.yml     # Pipeline CI/CD
-├── docker-compose.yml
-└── .env.example                    # Plantilla de variables (el .env real NO se sube)
+## Tech stack
+
+Node.js 20, Express 4, MySQL 8, Prisma 5, Docker Compose, and GitHub Actions.
+
+## Architecture
+
+The API is split into layers: controllers handle HTTP, services hold the business rules, and repositories are the only code that uses Prisma. Each layer receives its dependencies from `app.js`, so the tests run with in-memory repositories.
+
+```mermaid
+flowchart LR
+    C[Client] -->|HTTP :3000| B[Backend API]
+    B -->|Prisma| D[(MySQL)]
+    B -->|HTTP :4000| N[Notifications service]
 ```
 
-## Endpoints
+If the notifications service is down, the appointment is still saved. The service builds a message for the patient and keeps it in memory. It does not send emails or SMS.
 
-| Método | Ruta | Descripción | Respuestas |
-|---|---|---|---|
-| POST | `/patients` | Registrar paciente | 201, 400, 409 |
-| GET | `/patients` | Listar pacientes | 200 |
-| POST | `/doctors` | Registrar médico | 201, 400, 409 |
-| GET | `/doctors` | Listar médicos | 200 |
-| POST | `/appointments` | Programar cita | 201, 400, 404, 409 |
-| GET | `/appointments` | Listar citas. Filtros: `?date=YYYY-MM-DD`, `?patientId=`, `?doctorId=`, `?status=PENDIENTE` | 200, 400 |
-| GET | `/appointments/:id` | Consultar una cita | 200, 404 |
-| PATCH | `/appointments/:id/status` | Cambiar estado (`PENDIENTE`, `CONFIRMADA`, `ATENDIDA`, `CANCELADA`) | 200, 400, 404, 409 |
-| DELETE | `/appointments/:id` | Cancelación lógica (estado `CANCELADA`, conserva historial) | 200, 404, 409 |
-| GET | `/health` | Estado del servicio | 200 |
+There is a class diagram and a deployment diagram in [docs/UML.md](./docs/UML.md).
 
-## Cómo levantar el proyecto (cualquier persona, sin clonar el código fuente)
+## Getting started
 
-Requisito: Docker con Docker Compose.
+You need Docker with Docker Compose.
 
 ```bash
 git clone https://github.com/katherine-vasquez/citas-medicas.git
 cd citas-medicas
-cp .env.example .env        # editar DOCKERHUB_USERNAME y las claves
-docker compose pull         # descarga las imágenes publicadas en Docker Hub
-docker compose up -d        # levanta db + notifications + backend
+cp .env.example .env
 ```
 
-La API queda en `http://localhost:3000` y el servicio de notificaciones en `http://localhost:4000/notifications`.
-
-### Comandos de Docker Compose
+Change the passwords in `.env`, then build and start the services:
 
 ```bash
-docker compose up -d              # levantar
-docker compose ps                 # ver estado
-docker compose logs -f backend    # ver logs
-docker compose stop               # detener (conserva contenedores)
-docker compose down               # detener y eliminar contenedores (el volumen se conserva)
-docker compose up -d --build      # reconstruir las imágenes desde el código y levantar
-docker compose down -v            # eliminar también el volumen de datos
+docker compose up -d --build
 ```
 
-### Pruebas rápidas
+The API runs at `http://localhost:3000` with fictional sample data. Notifications are listed at `http://localhost:4000/notifications`.
+
+Try it:
 
 ```bash
 curl http://localhost:3000/patients
 curl "http://localhost:3000/appointments?date=2026-11-02"
 curl -X POST http://localhost:3000/appointments -H "Content-Type: application/json" \
-  -d '{"patientId":5,"doctorId":2,"dateTime":"2026-11-10T15:00:00Z","reason":"Control"}'
+  -d '{"patientId":5,"doctorId":2,"dateTime":"2030-01-15T15:00:00Z","reason":"Checkup"}'
 curl -X PATCH http://localhost:3000/appointments/1/status -H "Content-Type: application/json" \
-  -d '{"status":"CONFIRMADA"}'
-curl -X DELETE http://localhost:3000/appointments/1
-curl http://localhost:4000/notifications
+  -d '{"status":"CONFIRMED"}'
 ```
 
-## Docker Hub
+To stop the services, run `docker compose down`. The data stays in a Docker volume.
 
-Imágenes propias:
+### Without Docker
 
-- [`katherinevasquez/citas-backend`](https://hub.docker.com/r/katherinevasquez/citas-backend) — etiquetas `latest`, `1.0.0` y SHA del commit
-- [`katherinevasquez/citas-notifications`](https://hub.docker.com/r/katherinevasquez/citas-notifications) — etiquetas `latest`, `1.0.0` y SHA del commit
-
-Las publica automáticamente el pipeline de GitHub Actions. Proceso manual equivalente:
-
-```bash
-docker login
-docker build -t USUARIO/citas-backend:1.0.0 ./backend
-docker tag USUARIO/citas-backend:1.0.0 USUARIO/citas-backend:latest
-docker push USUARIO/citas-backend:1.0.0
-docker push USUARIO/citas-backend:latest
-# igual para ./notifications → USUARIO/citas-notifications
-```
-
-## CI/CD (GitHub Actions)
-
-Archivo: `.github/workflows/ci-cd.yml`. Se ejecuta en cada `push` y `pull request` a `main`:
-
-1. **test**: descarga el código, instala Node 20, `npm ci`, `prisma validate`, verificación de sintaxis y `npm test`.
-2. **build-and-push**: construye ambas imágenes; en `push` a `main` inicia sesión en Docker Hub con los secretos `DOCKERHUB_USERNAME` y `DOCKERHUB_TOKEN` y publica las imágenes con etiquetas `latest`, versión y commit.
-
-Secretos requeridos en GitHub → *Settings → Secrets and variables → Actions*: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`.
-
-## Desarrollo local sin Docker
+You need Node.js 20 or later and a MySQL 8 database.
 
 ```bash
 cd backend
 npm install
-# DATABASE_URL apuntando a un MySQL (local o en la nube, ej. Aiven)
-export DATABASE_URL="mysql://usuario:clave@host:3306/citas_medicas"
+export DATABASE_URL="mysql://user:password@localhost:3306/medical_appointments"
 npx prisma migrate deploy
 npm run seed
 npm run dev
-npm test        # pruebas (no necesitan base de datos)
 ```
+
+To run the notifications service too, start it with `npm start` in the `notifications` folder and set `NOTIFICATIONS_URL=http://localhost:4000` before starting the API.
+
+## Endpoints
+
+| Method | Path | Description | Responses |
+|---|---|---|---|
+| GET | `/patients` | List patients | 200 |
+| POST | `/patients` | Create a patient | 201, 400, 409 |
+| GET | `/doctors` | List doctors | 200 |
+| POST | `/doctors` | Create a doctor | 201, 400, 409 |
+| GET | `/appointments` | List appointments. Filters: `date`, `patientId`, `doctorId`, `status` | 200, 400 |
+| GET | `/appointments/:id` | Get one appointment | 200, 400, 404 |
+| POST | `/appointments` | Book an appointment | 201, 400, 404, 409 |
+| PATCH | `/appointments/:id/status` | Change the status | 200, 400, 404, 409 |
+| DELETE | `/appointments/:id` | Cancel an appointment | 200, 400, 404, 409 |
+| GET | `/health` | Service status | 200 |
+
+The status values are `PENDING`, `CONFIRMED`, `COMPLETED`, and `CANCELLED`.
+
+## Tests
+
+```bash
+cd backend
+npm test
+```
+
+The 14 tests start the API and call its endpoints. They use in-memory data, so they do not need MySQL.
+
+## CI/CD
+
+The [GitHub Actions workflow](./.github/workflows/ci-cd.yml) runs on every push and pull request to `main`. It validates the Prisma schema, runs the tests, and builds both Docker images. On a push to `main` it also publishes them to Docker Hub, using the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets.
+
+## Project structure
+
+```
+backend/          REST API, Prisma schema, migrations, and tests
+notifications/    Notifications service
+sql/              The same schema and data in plain SQL, with sample queries and a trigger
+docs/             UML diagrams
+```
+
+## Not included
+
+The API has no login or user roles, so it should not be used with real patient data.

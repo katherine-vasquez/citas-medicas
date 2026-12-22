@@ -1,0 +1,15 @@
+-- Rename the status values to English and keep the existing appointments.
+ALTER TABLE `appointments`
+    MODIFY `status` ENUM('PENDIENTE', 'CONFIRMADA', 'ATENDIDA', 'CANCELADA', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED') NOT NULL DEFAULT 'PENDING';
+
+UPDATE `appointments`
+SET `status` = CASE `status`
+    WHEN 'PENDIENTE' THEN 'PENDING'
+    WHEN 'CONFIRMADA' THEN 'CONFIRMED'
+    WHEN 'ATENDIDA' THEN 'COMPLETED'
+    WHEN 'CANCELADA' THEN 'CANCELLED'
+    ELSE `status`
+END;
+
+ALTER TABLE `appointments`
+    MODIFY `status` ENUM('PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED') NOT NULL DEFAULT 'PENDING';

@@ -1,7 +1,7 @@
 {
-  "name": "citas-medicas-backend",
+  "name": "medical-appointments-backend",
   "version": "1.0.0",
-  "description": "API REST para la gestión de citas médicas (Node.js + Express + Prisma + MySQL)",
+  "description": "REST API for medical appointments (Node.js, Express, Prisma, MySQL)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@prisma/client": "5.22.0",
-    "express": "4.21.2",
+    "express": "4.22.3",
     "prisma": "5.22.0"
   },
   "engines": {

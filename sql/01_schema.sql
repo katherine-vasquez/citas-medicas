@@ -1,9 +1,9 @@
 -- =====================================================================
--- PARTE 1 - Estructura de la base de datos (MySQL 8)
--- Equivalente a la migración de Prisma (backend/prisma/migrations).
+-- Database structure (MySQL 8)
+-- Equivalent to the Prisma migrations (backend/prisma/migrations).
 -- =====================================================================
-CREATE DATABASE IF NOT EXISTS citas_medicas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE citas_medicas;
+CREATE DATABASE IF NOT EXISTS medical_appointments CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE medical_appointments;
 
 CREATE TABLE patients (
   id         INT AUTO_INCREMENT PRIMARY KEY,
@@ -28,7 +28,7 @@ CREATE TABLE appointments (
   doctorId   INT          NOT NULL,
   dateTime   DATETIME(3)  NOT NULL,
   reason     VARCHAR(255) NOT NULL,
-  status     ENUM('PENDIENTE','CONFIRMADA','ATENDIDA','CANCELADA') NOT NULL DEFAULT 'PENDIENTE',
+  status     ENUM('PENDING','CONFIRMED','COMPLETED','CANCELLED') NOT NULL DEFAULT 'PENDING',
   createdAt  DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updatedAt  DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   CONSTRAINT fk_appointments_patient FOREIGN KEY (patientId) REFERENCES patients(id),

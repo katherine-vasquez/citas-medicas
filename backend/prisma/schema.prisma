@@ -1,5 +1,5 @@
-// schema.prisma — modelo de datos del sistema de citas médicas
-// Base de datos: MySQL. Prisma Client se genera a partir de este archivo.
+// Data model for the medical appointments API.
+// Database: MySQL. Prisma Client is generated from this file.
 
 generator client {
   provider      = "prisma-client-js"
@@ -12,10 +12,10 @@ datasource db {
 }
 
 enum AppointmentStatus {
-  PENDIENTE
-  CONFIRMADA
-  ATENDIDA
-  CANCELADA
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
 }
 
 model Patient {
@@ -47,7 +47,7 @@ model Appointment {
   doctorId  Int
   dateTime  DateTime
   reason    String            @db.VarChar(255)
-  status    AppointmentStatus @default(PENDIENTE)
+  status    AppointmentStatus @default(PENDING)
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 

@@ -1,4 +1,4 @@
-// Lectura centralizada de variables de entorno (nunca se escriben secretos en el código).
+// Central place to read environment variables (secrets are never written in the code).
 module.exports = {
   port: Number(process.env.PORT) || 3000,
   databaseUrl: process.env.DATABASE_URL,

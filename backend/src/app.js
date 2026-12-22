@@ -1,5 +1,5 @@
-// Composición de la aplicación: conecta repositorios → servicios → controladores → rutas.
-// Recibe las dependencias desde afuera (inyección de dependencias) para poder probarla.
+// Application wiring: repositories → services → controllers → routes.
+// Dependencies are injected so the app can be tested without a database.
 const express = require('express');
 const buildRoutes = require('./routes');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');

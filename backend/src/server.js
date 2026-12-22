@@ -1,4 +1,4 @@
-// Punto de entrada: conecta a la BD (con reintentos) y levanta el servidor HTTP.
+// Entry point: connects to the database (with retries) and starts the HTTP server.
 const env = require('./config/env');
 const { prisma, connectWithRetry } = require('./config/prisma');
 const { createApp } = require('./app');
@@ -14,7 +14,7 @@ async function main() {
     notifier: notificationClient(env.notificationsUrl),
   });
 
-  const server = app.listen(env.port, () => console.log(`[api] Escuchando en el puerto ${env.port}`));
+  const server = app.listen(env.port, () => console.log(`[api] Listening on port ${env.port}`));
 
   const shutdown = async () => {
     server.close();
@@ -26,6 +26,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[api] No se pudo iniciar:', err.message);
+  console.error('[api] Could not start:', err.message);
   process.exit(1);
 });

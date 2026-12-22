@@ -1,7 +1,7 @@
-// Definición de rutas (endpoints) de la API REST.
+// REST API routes.
 const { Router } = require('express');
 
-// Envuelve handlers async para que los errores lleguen al middleware de errores.
+// Wraps async handlers so their errors reach the error middleware.
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 module.exports = ({ patientController, doctorController, appointmentController }) => {

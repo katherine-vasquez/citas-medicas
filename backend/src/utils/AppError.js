@@ -1,4 +1,4 @@
-// Error de aplicación con código de estado HTTP asociado.
+// Application error with an HTTP status code.
 class AppError extends Error {
   constructor(statusCode, message, details) {
     super(message);

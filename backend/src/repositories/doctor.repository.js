@@ -1,4 +1,4 @@
-// Capa de acceso a datos de médicos.
+// Data access for doctors.
 module.exports = (prisma) => ({
   findAll: () => prisma.doctor.findMany({ orderBy: { id: 'asc' } }),
   findById: (id) => prisma.doctor.findUnique({ where: { id } }),

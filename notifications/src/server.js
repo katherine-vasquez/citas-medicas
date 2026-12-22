@@ -1,17 +1,17 @@
-// Microservicio de notificaciones de citas médicas (segunda imagen Docker propia).
-// Responsabilidad: recibir eventos del backend (cita creada, estado cambiado, cancelada)
-// y generar el mensaje de aviso para el paciente. En producción aquí se enviaría
-// un correo/SMS; para el proyecto se registra en consola y se guarda en memoria.
-// Sin dependencias externas: solo el módulo http nativo de Node.js.
+// Notifications microservice for medical appointments.
+// Receives events from the backend (appointment created, status changed, cancelled)
+// and builds the message for the patient. It does not send emails or SMS:
+// messages are logged to the console and kept in memory.
+// No external dependencies, only the built-in Node.js http module.
 const http = require('node:http');
 
 const PORT = Number(process.env.PORT) || 4000;
 const notifications = [];
 
 const MESSAGES = {
-  APPOINTMENT_CREATED: (n) => `Hola ${n.patient}, su cita con ${n.doctor} quedó programada para ${n.dateTime}.`,
-  APPOINTMENT_STATUS_CHANGED: (n) => `Hola ${n.patient}, su cita #${n.appointmentId} cambió a estado ${n.status}.`,
-  APPOINTMENT_CANCELLED: (n) => `Hola ${n.patient}, su cita #${n.appointmentId} con ${n.doctor} fue cancelada.`,
+  APPOINTMENT_CREATED: (n) => `Hello ${n.patient}, your appointment with ${n.doctor} is booked for ${n.dateTime}.`,
+  APPOINTMENT_STATUS_CHANGED: (n) => `Hello ${n.patient}, the status of your appointment #${n.appointmentId} is now ${n.status}.`,
+  APPOINTMENT_CANCELLED: (n) => `Hello ${n.patient}, your appointment #${n.appointmentId} with ${n.doctor} was cancelled.`,
 };
 
 function send(res, status, data) {
@@ -24,7 +24,7 @@ function readBody(req) {
     let raw = '';
     req.on('data', (chunk) => { raw += chunk; });
     req.on('end', () => {
-      try { resolve(raw ? JSON.parse(raw) : {}); } catch { reject(new Error('JSON inválido')); }
+      try { resolve(raw ? JSON.parse(raw) : {}); } catch { reject(new Error('Invalid JSON')); }
     });
   });
 }
@@ -38,19 +38,19 @@ const server = http.createServer(async (req, res) => {
     try {
       const event = await readBody(req);
       const build = MESSAGES[event.type];
-      if (!build || !event.appointmentId) return send(res, 400, { error: 'type y appointmentId son obligatorios' });
+      if (!build || !event.appointmentId) return send(res, 400, { error: 'type and appointmentId are required' });
       const notification = { id: notifications.length + 1, ...event, message: build(event), sentAt: new Date().toISOString() };
       notifications.push(notification);
-      console.log(`[notificación] ${notification.message}`);
+      console.log(`[notification] ${notification.message}`);
       return send(res, 201, notification);
     } catch (err) {
       return send(res, 400, { error: err.message });
     }
   }
 
-  return send(res, 404, { error: 'Ruta no encontrada' });
+  return send(res, 404, { error: 'Route not found' });
 });
 
-server.listen(PORT, () => console.log(`[notifications] Escuchando en el puerto ${PORT}`));
+server.listen(PORT, () => console.log(`[notifications] Listening on port ${PORT}`));
 
 process.on('SIGTERM', () => server.close(() => process.exit(0)));

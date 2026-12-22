@@ -1,4 +1,4 @@
-// Capa de acceso a datos de pacientes (única capa que conoce Prisma).
+// Data access for patients (repositories are the only layer that knows Prisma).
 module.exports = (prisma) => ({
   findAll: () => prisma.patient.findMany({ orderBy: { id: 'asc' } }),
   findById: (id) => prisma.patient.findUnique({ where: { id } }),

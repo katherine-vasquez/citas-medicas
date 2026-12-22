@@ -1,4 +1,4 @@
-// Controlador de citas médicas.
+// Appointments controller.
 module.exports = (appointmentService) => ({
   list: async (req, res) => res.status(200).json(await appointmentService.list(req.query)),
   getById: async (req, res) => res.status(200).json(await appointmentService.getById(req.params.id)),

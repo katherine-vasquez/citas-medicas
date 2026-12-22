@@ -1,8 +1,8 @@
 #!/bin/sh
-# Arranque del contenedor del backend:
-# 1. Espera a que MySQL acepte conexiones aplicando las migraciones con reintentos.
-# 2. Carga los datos de prueba (solo si la BD está vacía).
-# 3. Inicia la API.
+# Backend container startup:
+# 1. Applies the migrations, retrying until MySQL accepts connections.
+# 2. Loads the sample data (only if the database is empty).
+# 3. Starts the API.
 set -e
 
 MAX_RETRIES=${DB_MAX_RETRIES:-10}
@@ -11,10 +11,10 @@ i=1
 
 until npx prisma migrate deploy; do
   if [ "$i" -ge "$MAX_RETRIES" ]; then
-    echo "[entrypoint] La base de datos no respondió tras $MAX_RETRIES intentos."
+    echo "[entrypoint] The database did not respond after $MAX_RETRIES attempts."
     exit 1
   fi
-  echo "[entrypoint] Base de datos no disponible (intento $i/$MAX_RETRIES). Reintentando en ${DELAY}s..."
+  echo "[entrypoint] Database not available (attempt $i/$MAX_RETRIES). Retrying in ${DELAY}s..."
   i=$((i + 1))
   sleep "$DELAY"
 done

@@ -1,6 +1,6 @@
-# Diagramas UML — Sistema de Citas Médicas
+# UML diagrams
 
-## 1. Diagrama de clases
+## Class diagram
 
 ```mermaid
 classDiagram
@@ -36,10 +36,10 @@ classDiagram
 
     class AppointmentStatus {
         <<enumeration>>
-        PENDIENTE
-        CONFIRMADA
-        ATENDIDA
-        CANCELADA
+        PENDING
+        CONFIRMED
+        COMPLETED
+        CANCELLED
     }
 
     class AppointmentController {
@@ -56,7 +56,6 @@ classDiagram
         +create(data) Appointment
         +updateStatus(id, status) Appointment
         +cancel(id) Appointment
-        -validarCruceDeHorario()
     }
 
     class AppointmentRepository {
@@ -93,36 +92,36 @@ classDiagram
         +send(type, appointment) void
     }
 
-    Patient "1" --> "0..*" Appointment : solicita
-    Doctor "1" --> "0..*" Appointment : atiende
-    Appointment --> AppointmentStatus : tiene
+    Patient "1" --> "0..*" Appointment : books
+    Doctor "1" --> "0..*" Appointment : attends
+    Appointment --> AppointmentStatus : has
 
-    AppointmentController ..> AppointmentService : usa
-    AppointmentService ..> AppointmentRepository : usa
-    AppointmentService ..> PatientRepository : verifica paciente
-    AppointmentService ..> DoctorRepository : verifica médico
-    AppointmentService ..> NotificationClient : notifica
-    PatientService ..> PatientRepository : usa
-    DoctorService ..> DoctorRepository : usa
-    AppointmentRepository ..> Appointment : persiste
-    PatientRepository ..> Patient : persiste
-    DoctorRepository ..> Doctor : persiste
+    AppointmentController ..> AppointmentService : uses
+    AppointmentService ..> AppointmentRepository : uses
+    AppointmentService ..> PatientRepository : checks patient
+    AppointmentService ..> DoctorRepository : checks doctor
+    AppointmentService ..> NotificationClient : notifies
+    PatientService ..> PatientRepository : uses
+    DoctorService ..> DoctorRepository : uses
+    AppointmentRepository ..> Appointment : stores
+    PatientRepository ..> Patient : stores
+    DoctorRepository ..> Doctor : stores
 ```
 
-## 2. Diagrama de arquitectura y despliegue
+## Architecture and deployment
 
 ```mermaid
 flowchart LR
-    C[Cliente<br/>Postman / navegador] -->|HTTP :3000| B
+    C[Client<br/>Postman / browser] -->|HTTP :3000| B
 
-    subgraph DC[Docker Compose - red citas-net]
-        B[backend<br/>imagen propia<br/>citas-backend] -->|Prisma :3306| DB[(db<br/>mysql:8.0)]
-        B -->|HTTP :4000| N[notifications<br/>imagen propia<br/>citas-notifications]
-        DB --- V[(volumen<br/>mysql_data)]
+    subgraph DC[Docker Compose - appointments-net network]
+        B[backend<br/>citas-backend] -->|Prisma :3306| DB[(db<br/>mysql:8.0)]
+        B -->|HTTP :4000| N[notifications<br/>citas-notifications]
+        DB --- V[(volume<br/>mysql_data)]
     end
 
     subgraph CI[GitHub Actions]
-        G[push a main] --> T[Instalar + pruebas] --> BU[Construir imágenes] --> P[Publicar]
+        G[push to main] --> T[Install and test] --> BU[Build images] --> P[Publish]
     end
 
     P -->|docker push| H[(Docker Hub)]

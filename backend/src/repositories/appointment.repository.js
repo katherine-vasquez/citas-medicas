@@ -1,4 +1,4 @@
-// Capa de acceso a datos de citas médicas.
+// Data access for appointments.
 const include = {
   patient: { select: { id: true, fullName: true, document: true } },
   doctor: { select: { id: true, fullName: true, specialty: true } },
@@ -19,10 +19,10 @@ module.exports = (prisma) => ({
     return prisma.appointment.findMany({ where, include, orderBy: { dateTime: 'asc' } });
   },
   findById: (id) => prisma.appointment.findUnique({ where: { id }, include }),
-  // Cita activa (no cancelada) del mismo médico a la misma fecha y hora.
+  // Active (not cancelled) appointment for the same doctor at the same date and time.
   findDoctorConflict: (doctorId, dateTime) =>
     prisma.appointment.findFirst({
-      where: { doctorId, dateTime, status: { not: 'CANCELADA' } },
+      where: { doctorId, dateTime, status: { not: 'CANCELLED' } },
     }),
   create: (data) => prisma.appointment.create({ data, include }),
   updateStatus: (id, status) =>

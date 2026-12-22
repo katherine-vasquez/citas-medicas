@@ -1,6 +1,6 @@
-// Cliente HTTP hacia el microservicio de notificaciones (segunda imagen Docker).
-// Se comunica por la red interna de Docker Compose: http://notifications:4000
-// Si el servicio no responde, la cita igual se guarda (el aviso no es crítico).
+// HTTP client for the notifications microservice.
+// With Docker Compose it is reached on the internal network: http://notifications:4000
+// If the service does not respond, the appointment is still saved.
 module.exports = (baseUrl) => ({
   send(type, appointment) {
     if (!baseUrl) return;
@@ -16,6 +16,6 @@ module.exports = (baseUrl) => ({
         status: appointment.status,
       }),
       signal: AbortSignal.timeout(3000),
-    }).catch((err) => console.warn(`[notifications] No se pudo notificar: ${err.message}`));
+    }).catch((err) => console.warn(`[notifications] Could not notify: ${err.message}`));
   },
 });
