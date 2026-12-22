@@ -1,6 +1,6 @@
 {
   "name": "medical-appointments-notifications",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Notifications microservice for medical appointments",
   "main": "src/server.js",
   "scripts": {
