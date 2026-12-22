@@ -45,8 +45,9 @@ jobs:
         working-directory: backend
         run: npm test
 
-  build-and-push:
-    name: Build and publish images to Docker Hub
+  # Images are published to Docker Hub only when the workflow is started by hand.
+  docker-images:
+    name: Build Docker images
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -63,27 +64,27 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Log in to Docker Hub
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and publish the backend image
+      - name: Build the backend image
         uses: docker/build-push-action@v6
         with:
           context: ./backend
-          push: ${{ github.event_name != 'pull_request' }}
+          push: ${{ github.event_name == 'workflow_dispatch' }}
           tags: |
             ${{ env.BACKEND_IMAGE }}:latest
             ${{ env.BACKEND_IMAGE }}:${{ steps.tags.outputs.version }}
             ${{ env.BACKEND_IMAGE }}:${{ steps.tags.outputs.sha }}
 
-      - name: Build and publish the notifications image
+      - name: Build the notifications image
         uses: docker/build-push-action@v6
         with:
           context: ./notifications
-          push: ${{ github.event_name != 'pull_request' }}
+          push: ${{ github.event_name == 'workflow_dispatch' }}
           tags: |
             ${{ env.NOTIFICATIONS_IMAGE }}:latest
             ${{ env.NOTIFICATIONS_IMAGE }}:${{ steps.tags.outputs.version }}

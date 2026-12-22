@@ -121,7 +121,7 @@ flowchart LR
     end
 
     subgraph CI[GitHub Actions]
-        G[push to main] --> T[Install and test] --> BU[Build images] --> P[Publish]
+        G[push to main] --> T[Install and test] --> BU[Build images] -->|manual run| P[Publish]
     end
 
     P -->|docker push| H[(Docker Hub)]

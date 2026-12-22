@@ -104,7 +104,7 @@ The 14 tests start the API and call its endpoints. They use in-memory data, so t
 
 ## CI/CD
 
-The [GitHub Actions workflow](./.github/workflows/ci-cd.yml) runs on every push and pull request to `main`. It validates the Prisma schema, runs the tests, and builds both Docker images. On a push to `main` it also publishes them to Docker Hub, using the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets.
+The [GitHub Actions workflow](./.github/workflows/ci-cd.yml) runs on every push and pull request to `main`. It validates the Prisma schema, runs the tests, and builds both Docker images. To publish the images to Docker Hub, start the workflow by hand from the Actions tab. That step uses the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets.
 
 ## Project structure
 
