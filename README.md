@@ -1,4 +1,4 @@
-# Medical Appointments API
+# Medical Appointments REST API
 
 A REST API to manage patients, doctors, and medical appointments. It prevents double bookings, keeps cancelled appointments on record, and sends every change to a separate notifications service.
 
@@ -35,8 +35,8 @@ There is a class diagram and a deployment diagram in [docs/UML.md](./docs/UML.md
 You need Docker with Docker Compose.
 
 ```bash
-git clone https://github.com/katherine-vasquez/citas-medicas.git
-cd citas-medicas
+git clone https://github.com/katherine-vasquez/medical-appointments-rest-api.git
+cd medical-appointments-rest-api
 cp .env.example .env
 ```
 

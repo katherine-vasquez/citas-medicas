@@ -29,7 +29,7 @@ services:
       - appointments-net
 
   notifications:
-    image: ${DOCKERHUB_USERNAME}/citas-notifications:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USERNAME}/medical-appointments-notifications:${IMAGE_TAG:-latest}
     build: ./notifications
     container_name: appointments-notifications
     restart: unless-stopped
@@ -41,7 +41,7 @@ services:
       - appointments-net
 
   backend:
-    image: ${DOCKERHUB_USERNAME}/citas-backend:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USERNAME}/medical-appointments-backend:${IMAGE_TAG:-latest}
     build: ./backend
     container_name: appointments-backend
     restart: unless-stopped

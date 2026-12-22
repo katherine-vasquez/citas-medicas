@@ -8,8 +8,8 @@ on:
   workflow_dispatch: {}
 
 env:
-  BACKEND_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/citas-backend
-  NOTIFICATIONS_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/citas-notifications
+  BACKEND_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/medical-appointments-backend
+  NOTIFICATIONS_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/medical-appointments-notifications
 
 jobs:
   test:

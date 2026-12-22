@@ -115,8 +115,8 @@ flowchart LR
     C[Client<br/>Postman / browser] -->|HTTP :3000| B
 
     subgraph DC[Docker Compose - appointments-net network]
-        B[backend<br/>citas-backend] -->|Prisma :3306| DB[(db<br/>mysql:8.0)]
-        B -->|HTTP :4000| N[notifications<br/>citas-notifications]
+        B[backend<br/>medical-appointments-backend] -->|Prisma :3306| DB[(db<br/>mysql:8.0)]
+        B -->|HTTP :4000| N[notifications<br/>medical-appointments-notifications]
         DB --- V[(volume<br/>mysql_data)]
     end
 
